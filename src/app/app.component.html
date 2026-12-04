@@ -1,0 +1,35 @@
+<button
+  type="button"
+  class="btn btn-light visually-hidden-focusable skip-link"
+  (click)="mainContent.focus()"
+>
+  Skip to main content
+</button>
+
+<header class="app-header navbar bg-dark" data-bs-theme="dark">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0">Frontend Filmes Test</span>
+  </div>
+</header>
+
+<div class="app-body">
+  <nav class="app-sidebar" aria-label="Main navigation">
+    <ul class="nav flex-column">
+      @for (item of navItems; track item.path) {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >{{ item.label }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <main #mainContent class="app-content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

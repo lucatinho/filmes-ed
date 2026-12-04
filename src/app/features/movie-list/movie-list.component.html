@@ -1,0 +1,82 @@
+<section
+  class="card shadow-sm"
+  aria-labelledby="movie-list-heading"
+  [attr.aria-busy]="resource.isLoading()"
+>
+  <div class="card-body">
+    <h1 id="movie-list-heading" class="h5 card-title mb-3">List movies</h1>
+
+    @if (resource.error()) {
+      <div class="alert alert-danger" role="alert">
+        Could not load the movies. Please try again later.
+      </div>
+    }
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-sm mb-3">
+        <thead>
+          <tr>
+            <th scope="col" class="col-id">ID</th>
+            <th scope="col" class="col-filter">
+              <label for="filter-year" class="d-block mb-1">Year</label>
+              <input
+                id="filter-year"
+                type="number"
+                class="form-control form-control-sm"
+                placeholder="Filter by year"
+                [formField]="filtersForm.year"
+                [class.is-invalid]="showYearError()"
+                [attr.aria-invalid]="showYearError()"
+                aria-describedby="filter-year-error"
+              />
+              <div id="filter-year-error" class="invalid-feedback fw-normal">
+                @if (showYearError()) {
+                  Enter a year between {{ minYear }} and {{ maxYear }}.
+                }
+              </div>
+            </th>
+            <th scope="col">Title</th>
+            <th scope="col" class="col-filter">
+              <label for="filter-winner" class="d-block mb-1">Winner?</label>
+              <select
+                id="filter-winner"
+                class="form-select form-select-sm"
+                [formField]="filtersForm.winner"
+              >
+                <option value="">Yes/No</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movie of rows(); track movie.id) {
+            <tr>
+              <td>{{ movie.id }}</td>
+              <td>{{ movie.year }}</td>
+              <td>{{ movie.title }}</td>
+              <td>{{ movie.winner ? 'Yes' : 'No' }}</td>
+            </tr>
+          } @empty {
+            @if (resource.hasValue()) {
+              <tr>
+                <td colspan="4" class="text-center">No movies found</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="visually-hidden" role="status">
+      @if (resource.isLoading()) {
+        Loading movies...
+      } @else if (totalPages() > 0) {
+        Page {{ page() + 1 }} of {{ totalPages() }}
+      }
+    </p>
+
+    <app-pagination [(page)]="page" [totalPages]="totalPages()" />
+  </div>
+</section>
