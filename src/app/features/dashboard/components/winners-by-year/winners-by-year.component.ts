@@ -1,15 +1,16 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormField, max, min } from '@angular/forms/signals';
 import { MoviesService } from '../../../../core/services/movies.service';
 import { PanelComponent } from '../../../../shared/components/panel/panel.component';
+import { BlurValidationDirective } from '../../../../shared/directives/blur-validation.directive';
 
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2100;
 
 @Component({
   selector: 'app-winners-by-year',
-  imports: [PanelComponent, FormField],
+  imports: [PanelComponent, FormField, BlurValidationDirective],
   templateUrl: './winners-by-year.component.html',
 })
 export class WinnersByYearComponent {
@@ -35,15 +36,13 @@ export class WinnersByYearComponent {
     this.resource.hasValue() ? (this.resource.value() ?? []) : [],
   );
 
-  protected readonly showYearError = computed(() => {
-    const field = this.searchForm.year();
-    return field.touched() && field.invalid();
-  });
+  private readonly yearValidation = viewChild.required(BlurValidationDirective);
 
   protected search(event: Event): void {
     event.preventDefault();
     const field = this.searchForm.year();
     field.markAsTouched();
+    this.yearValidation().reveal();
     const year = field.value();
     if (year === null || field.invalid()) {
       return;

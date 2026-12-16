@@ -12,8 +12,10 @@
         class="form-control"
         placeholder="Search by year"
         [formField]="searchForm.year"
-        [class.is-invalid]="showYearError()"
-        [attr.aria-invalid]="showYearError()"
+        [appBlurValidation]="searchForm.year().invalid()"
+        #yearValidation="blurValidation"
+        [class.is-invalid]="yearValidation.showError()"
+        [attr.aria-invalid]="yearValidation.showError()"
         aria-describedby="winners-by-year-error"
       />
       <button type="submit" class="btn btn-primary" aria-label="Search">
@@ -32,7 +34,7 @@
         </svg>
       </button>
       <div id="winners-by-year-error" class="invalid-feedback">
-        @if (showYearError()) {
+        @if (yearValidation.showError()) {
           Enter a year between {{ minYear }} and {{ maxYear }}.
         }
       </div>

@@ -85,6 +85,28 @@ describe('WinnersByYearComponent', () => {
     );
   });
 
+  it('hides the validation error while retyping after blur or submit', async () => {
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    const errorEl = () => el.querySelector('.invalid-feedback')!;
+
+    input.value = '2101';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(errorEl().textContent?.trim()).toBe('');
+
+    input.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+    expect(errorEl().textContent).toContain('Enter a year between 1900 and 2100');
+
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.value = '19';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(errorEl().textContent?.trim()).toBe('');
+    expect(input.classList).not.toContain('is-invalid');
+  });
+
   it('shows an error when the request fails', async () => {
     movies.getWinnersByYear.mockReturnValue(throwError(() => new Error('boom')));
 

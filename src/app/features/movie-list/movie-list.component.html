@@ -25,12 +25,14 @@
                 class="form-control form-control-sm"
                 placeholder="Filter by year"
                 [formField]="filtersForm.year"
-                [class.is-invalid]="showYearError()"
-                [attr.aria-invalid]="showYearError()"
+                [appBlurValidation]="filtersForm.year().invalid()"
+                #yearValidation="blurValidation"
+                [class.is-invalid]="yearValidation.showError()"
+                [attr.aria-invalid]="yearValidation.showError()"
                 aria-describedby="filter-year-error"
               />
               <div id="filter-year-error" class="invalid-feedback fw-normal">
-                @if (showYearError()) {
+                @if (yearValidation.showError()) {
                   Enter a year between {{ minYear }} and {{ maxYear }}.
                 }
               </div>
