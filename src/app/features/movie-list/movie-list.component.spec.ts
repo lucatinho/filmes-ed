@@ -60,6 +60,11 @@ describe('MovieListComponent', () => {
     await fixture.whenStable();
   }
 
+  async function blurYear() {
+    yearInput().dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+  }
+
   async function selectWinner(value: string) {
     winnerSelect().value = value;
     winnerSelect().dispatchEvent(new Event('input'));
@@ -111,6 +116,35 @@ describe('MovieListComponent', () => {
 
     expect(service.getMovies.mock.calls.length).toBe(callsBefore);
     expect(lastQuery()?.year).toBeUndefined();
+  });
+
+  it('shows the year error only on blur and hides it while editing again', async () => {
+    const errorText = () => el.querySelector('#filter-year-error')?.textContent?.trim();
+
+    await typeYear('2101');
+    expect(errorText()).toBe('');
+    expect(yearInput().classList).not.toContain('is-invalid');
+    expect(yearInput().getAttribute('aria-invalid')).toBe('false');
+
+    await blurYear();
+    expect(errorText()).toBe('Enter a year between 1900 and 2100.');
+    expect(yearInput().classList).toContain('is-invalid');
+    expect(yearInput().getAttribute('aria-invalid')).toBe('true');
+
+    await typeYear('');
+    await typeYear('1');
+    await typeYear('19');
+    await typeYear('198');
+    expect(errorText()).toBe('');
+    expect(yearInput().classList).not.toContain('is-invalid');
+
+    await blurYear();
+    expect(errorText()).toBe('Enter a year between 1900 and 2100.');
+
+    await typeYear('1980');
+    await blurYear();
+    expect(errorText()).toBe('');
+    expect(yearInput().classList).not.toContain('is-invalid');
   });
 
   it('filters by winner and clears the filter with Yes/No', async () => {

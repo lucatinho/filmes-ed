@@ -5,6 +5,7 @@ import { Movie, MovieQuery } from '../../core/models/movie.model';
 import { Page } from '../../core/models/page.model';
 import { MoviesService } from '../../core/services/movies.service';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { BlurValidationDirective } from '../../shared/directives/blur-validation.directive';
 
 export const PAGE_SIZE = 15;
 const MIN_YEAR = 1900;
@@ -15,7 +16,7 @@ type MovieFilters = Pick<MovieQuery, 'year' | 'winner'>;
 
 @Component({
   selector: 'app-movie-list',
-  imports: [FormField, PaginationComponent],
+  imports: [FormField, PaginationComponent, BlurValidationDirective],
   templateUrl: './movie-list.component.html',
   styleUrl: './movie-list.component.scss',
 })
@@ -64,9 +65,4 @@ export class MovieListComponent {
 
   protected readonly rows = computed(() => this.lastPage()?.content ?? []);
   protected readonly totalPages = computed(() => this.lastPage()?.totalPages ?? 0);
-
-  protected readonly showYearError = computed(() => {
-    const field = this.filtersForm.year();
-    return field.touched() && field.invalid();
-  });
 }
